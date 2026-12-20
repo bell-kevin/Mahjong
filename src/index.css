@@ -436,22 +436,22 @@ button {
 
 .pond-top {
   grid-area: ptop;
-  grid-template-columns: repeat(7, var(--pond-w));
+  grid-template-columns: repeat(var(--tb-cols, 7), var(--pond-w));
   align-self: end;
 }
 .pond-bottom {
   grid-area: pbottom;
-  grid-template-columns: repeat(7, var(--pond-w));
+  grid-template-columns: repeat(var(--tb-cols, 7), var(--pond-w));
   align-self: start;
 }
 .pond-left {
   grid-area: pleft;
-  grid-template-columns: repeat(4, var(--pond-w));
+  grid-template-columns: repeat(var(--side-cols, 4), var(--pond-w));
   justify-self: end;
 }
 .pond-right {
   grid-area: pright;
-  grid-template-columns: repeat(4, var(--pond-w));
+  grid-template-columns: repeat(var(--side-cols, 4), var(--pond-w));
   justify-self: start;
 }
 
@@ -487,7 +487,7 @@ button {
   justify-content: center;
   gap: 2px;
   width: calc(var(--pond-w) * 4.2);
-  min-width: 92px;
+  min-width: 76px;
   aspect-ratio: 1;
   border-radius: 18px;
   background: var(--panel-strong);
