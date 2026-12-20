@@ -29,26 +29,36 @@ function useLayout() {
   const portrait = w < h * 0.95 && w < 820;
   const short = !portrait && h < 520;
   if (portrait) {
-    const tileW = clamp(Math.min((w - 30) / 15, h * 0.062), 20, 54);
+    // On a narrow phone one row of 14 tiles is too small to tap, so the hand
+    // goes on two rows of seven with tiles twice the size.
+    const oneRow = (w - 30) / 15;
+    const twoRows = oneRow < 36 && h > 600;
+    const tileW = twoRows ? clamp(Math.min((w - 30) / 7.8, h * 0.07), 28, 56) : clamp(Math.min(oneRow, h * 0.062), 20, 54);
     return {
       portrait,
       short,
+      twoRows,
       narrow: w < 520,
       tileW,
-      meldW: clamp(tileW * 0.78, 18, 40),
+      meldW: clamp(twoRows ? tileW * 0.55 : tileW * 0.78, 18, 40),
       oppW: clamp(w / 30, 12, 22),
+      // Tile backs fit one row of 13 in a third of the screen.
+      backW: clamp((w / 3 - 26) / 13.6, 6, 14),
       pondW: clamp(Math.min((w - 36) / 13, h * 0.034), 15, 30),
     };
   }
   const tileW = clamp(Math.min((w - 40) / 15.5, h * 0.072), 24, 58);
   const side = clamp(w * 0.17, 120, 230);
+  const oppW = clamp(Math.min(side / 9, h * 0.04), 13, 26);
   return {
     portrait,
     short,
+    twoRows: false,
     narrow: h < 500,
     tileW,
     meldW: clamp(tileW * 0.68, 17, 40),
-    oppW: clamp(Math.min(side / 9, h * 0.04), 13, 26),
+    oppW,
+    backW: oppW,
     pondW: clamp(Math.min((w - side * 2 - 40) / 15, h * 0.043), 16, 38),
   };
 }
@@ -153,7 +163,7 @@ export default function App() {
       </header>
 
       <main className="table">
-        <Opponents match={match} tileW={layout.oppW} showIndex={settings.indices} callout={callout} compact={layout.portrait} />
+        <Opponents match={match} tileW={layout.oppW} showIndex={settings.indices} callout={callout} backW={layout.backW} />
         <TableCenter match={match} pondW={layout.pondW} showIndex={settings.indices} />
         <MyArea
           match={match}
@@ -167,6 +177,7 @@ export default function App() {
           rng={rng}
           callout={callout}
           narrow={layout.narrow}
+          twoRows={layout.twoRows}
         />
       </main>
 

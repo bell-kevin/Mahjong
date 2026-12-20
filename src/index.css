@@ -282,8 +282,8 @@ button {
   gap: 1px;
 }
 
-.is-portrait .opp-hand:not(.is-revealed) .tile + .tile {
-  margin-left: calc(var(--opp-w) * -0.3);
+.is-portrait .thinking {
+  display: none;
 }
 
 .opp-hand.is-revealed {
@@ -702,6 +702,13 @@ button {
   align-items: flex-end;
   gap: 1px;
   padding-top: calc(var(--hand-w) * 0.3);
+}
+
+.my-hand.is-two-rows {
+  flex-wrap: wrap;
+  align-self: center;
+  max-width: calc(var(--hand-w) * 7.5 + 8px);
+  row-gap: calc(var(--hand-w) * 0.28);
 }
 
 .hand-tile {

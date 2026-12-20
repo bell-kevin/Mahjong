@@ -70,21 +70,20 @@ function OpponentPanel({
   tileW,
   showIndex,
   callout,
-  compact,
+  backW,
 }: {
   match: MatchState;
   seat: number;
   tileW: number;
   showIndex: boolean;
   callout: Callout | null;
-  compact: boolean;
+  backW: number;
 }) {
   const hand = match.hand;
   const p = hand.players[seat];
   const active = hand.phase !== 'ended' && hand.turn === seat;
   const revealed = hand.phase === 'ended';
   const wind = seatWind(hand, seat);
-  const backW = compact ? Math.max(9, Math.round(tileW * 0.55)) : tileW;
   return (
     <section className={`opponent pos-${POSITIONS[seat]} ${active ? 'is-active' : ''}`} aria-label={`${NAMES[seat]}`}>
       <header className="opp-head">
@@ -173,7 +172,8 @@ function fitPondWidth(box: { w: number; h: number }, state: HandState, maxW: num
   const rowH = 1.34; // tile height per unit of width
   const gaps = 6 * 2 + 2 * (tb + side);
   const byHeight = (box.h - gaps) / (rowH * tb + Math.max(rowH * side, 4.2));
-  const byWidth = (box.w - 24) / Math.max(TB_COLS, SIDE_COLS * 2 + 4.4);
+  // Side ponds flank the middle column, which is as wide as the top pond or the centre box.
+  const byWidth = (box.w - 30) / (SIDE_COLS * 2 + Math.max(TB_COLS, 4.4) + 0.4);
   return Math.max(11, Math.min(maxW, Math.floor(Math.min(byHeight, byWidth))));
 }
 
@@ -216,13 +216,13 @@ export function Opponents({
   tileW,
   showIndex,
   callout,
-  compact,
+  backW,
 }: {
   match: MatchState;
   tileW: number;
   showIndex: boolean;
   callout: Callout | null;
-  compact: boolean;
+  backW: number;
 }) {
   return (
     <>
@@ -234,7 +234,7 @@ export function Opponents({
           tileW={tileW}
           showIndex={showIndex}
           callout={callout}
-          compact={compact}
+          backW={backW}
         />
       ))}
     </>
