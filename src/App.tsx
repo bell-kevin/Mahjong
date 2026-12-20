@@ -47,7 +47,8 @@ function useLayout() {
       pondW: clamp(Math.min((w - 36) / 13, h * 0.034), 15, 30),
     };
   }
-  const tileW = clamp(Math.min((w - 40) / 15.5, h * 0.072), 24, 58);
+  // Phones on their side have height to spare for bigger tiles once the opponent across shrinks to one line.
+  const tileW = clamp(Math.min((w - 40) / 15.5, h * (short ? 0.11 : 0.072)), 24, 58);
   const side = clamp(w * 0.17, 120, 230);
   const oppW = clamp(Math.min(side / 9, h * 0.04), 13, 26);
   return {
@@ -164,7 +165,7 @@ export default function App() {
 
       <main className="table">
         <Opponents match={match} tileW={layout.oppW} showIndex={settings.indices} callout={callout} backW={layout.backW} />
-        <TableCenter match={match} pondW={layout.pondW} showIndex={settings.indices} />
+        <TableCenter match={match} pondW={layout.pondW} showIndex={settings.indices} narrow={layout.portrait} />
         <MyArea
           match={match}
           settings={settings}

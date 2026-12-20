@@ -143,11 +143,10 @@ function CenterInfo({ match }: { match: MatchState }) {
         {WIND_CHARS[match.roundWind]}
       </div>
       <div className="round-text">
-        <div>
-          {WIND_NAMES[match.roundWind]} round · hand {match.handNumber}
-        </div>
-        <div className="wall-count">
-          <b>{hand.wall.length}</b> tiles left
+        <div>{WIND_NAMES[match.roundWind]} round</div>
+        <div>Hand {match.handNumber}</div>
+        <div className="wall-count" title="Tiles left in the wall">
+          <b>{hand.wall.length}</b> left
         </div>
       </div>
       {arrowSeat !== null && <div className={`turn-arrow arrow-${POSITIONS[arrowSeat]}`} aria-hidden="true" />}
@@ -156,14 +155,14 @@ function CenterInfo({ match }: { match: MatchState }) {
 }
 
 /** Columns in the ponds above and below the centre, and in the side ponds. */
-const TB_COLS = 7;
-const SIDE_COLS = 4;
+const COLS = { wide: { tb: 7, side: 4 }, narrow: { tb: 6, side: 3 } };
 
 /**
  * Picks a pond tile size that fits the space the centre of the table has,
  * shrinking as the ponds fill up so the table never overflows.
  */
-function fitPondWidth(box: { w: number; h: number }, state: HandState, maxW: number): number {
+function fitPondWidth(box: { w: number; h: number }, state: HandState, maxW: number, narrow: boolean): number {
+  const { tb: TB_COLS, side: SIDE_COLS } = COLS[narrow ? 'narrow' : 'wide'];
   if (box.w === 0 || box.h === 0) return maxW;
   const n = (seat: number) => state.players[seat].discards.filter((d) => !d.claimed).length;
   const rows = (count: number, cols: number) => Math.max(2, Math.ceil(count / cols));
@@ -181,10 +180,12 @@ export function TableCenter({
   match,
   pondW: maxPondW,
   showIndex,
+  narrow,
 }: {
   match: MatchState;
   pondW: number;
   showIndex: boolean;
+  narrow: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -198,10 +199,14 @@ export function TableCenter({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const pondW = fitPondWidth(box, match.hand, maxPondW);
+  const pondW = fitPondWidth(box, match.hand, maxPondW, narrow);
+  const cols = COLS[narrow ? 'narrow' : 'wide'];
   return (
     <div className="table-center" ref={ref}>
-      <div className="ponds" style={{ '--pond-w': `${pondW}px` } as CSSProperties}>
+      <div
+        className="ponds"
+        style={{ '--pond-w': `${pondW}px`, '--tb-cols': cols.tb, '--side-cols': cols.side } as CSSProperties}
+      >
         {[2, 3, 1, HUMAN].map((seat) => (
           <Pond key={seat} state={match.hand} seat={seat} width={pondW} showIndex={showIndex} />
         ))}
