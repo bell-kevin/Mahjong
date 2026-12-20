@@ -1,7 +1,7 @@
 // Breaking a hand into sets and a pair, special hands, waits and shanten
 // (how many tiles a hand is away from being ready).
 
-import { type Kind, PLAY_KINDS, countKinds, isHonor, isSuited, isTerminalOrHonor } from './tiles.ts';
+import { type Kind, PLAY_KINDS, countKinds, isSuited, isTerminalOrHonor } from './tiles.ts';
 
 export type SetType = 'chow' | 'pung' | 'kong';
 
@@ -126,7 +126,6 @@ export function regularShanten(counts: number[], setsNeeded: number): number {
       if (s < best) best = s;
       return;
     }
-    // Prune: even using every remaining tile perfectly cannot beat best.
     if (c[i] >= 3) {
       c[i] -= 3;
       search(i, sets + 1, partials, pair);
@@ -207,4 +206,3 @@ export function setKinds(part: SetPart): Kind[] {
   return [part.kind, part.kind, part.kind];
 }
 
-export { isHonor };
