@@ -122,6 +122,14 @@ export function HandResultDialog({
       </div>
       <table className="faan-table">
         <tbody>
+          {result.score.items.length === 0 && (
+            <tr>
+              <td>
+                Chicken hand: nothing extra <span className="zh">雞糊</span>
+              </td>
+              <td className="num">0</td>
+            </tr>
+          )}
           {result.score.items.map((it, i) => (
             <tr key={i}>
               <td>
@@ -142,7 +150,7 @@ export function HandResultDialog({
         </tfoot>
       </table>
       <p className="muted">
-        {result.score.faan} faan is worth {result.basePoints} points.{' '}
+        {result.score.faan} faan is worth {result.basePoints} {result.basePoints === 1 ? 'point' : 'points'}.{' '}
         {result.selfDrawn
           ? `Self-drawn: each player pays half (${fmtPoints(result.basePoints / 2)}).`
           : hand.rules.payment === 'discarderPaysAll'
