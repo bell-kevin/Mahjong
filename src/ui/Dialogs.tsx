@@ -27,7 +27,11 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
-    if (d && !d.open) d.showModal();
+    if (d && !d.open) {
+      d.showModal();
+      // showModal focuses the first button; move focus to the main action instead.
+      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
   }, []);
   return (
     <dialog
@@ -77,7 +81,7 @@ export function HandResultDialog({
       <button className="btn btn-ghost" onClick={onView}>
         See the table
       </button>
-      <button className="btn btn-primary" onClick={onNext} autoFocus>
+      <button className="btn btn-primary" onClick={onNext} data-autofocus>
         {last ? 'Final results' : 'Next hand'}
       </button>
     </>
@@ -206,7 +210,7 @@ export function MatchOverDialog({ match, onNewGame }: { match: MatchState; onNew
     <Modal
       title={myPlace === 0 ? 'You won the match!' : 'Match over'}
       footer={
-        <button className="btn btn-primary" onClick={onNewGame} autoFocus>
+        <button className="btn btn-primary" onClick={onNewGame} data-autofocus>
           Play again
         </button>
       }
