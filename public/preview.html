@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Mahjong layout preview</title>
+    <style>
+      body { margin: 0; padding: 12px; background: #222; color: #eee; font: 14px system-ui, sans-serif; }
+      main { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+      figure { margin: 0; }
+      figcaption { margin-bottom: 4px; }
+      iframe { border: 1px solid #555; background: #000; display: block; }
+    </style>
+  </head>
+  <body>
+    <p>
+      The game at common screen sizes, for checking the layout. Every frame shares one saved game, so play in
+      <a href="./" style="color: #f3c35b">the game itself</a>.
+    </p>
+    <main id="frames"></main>
+    <script>
+      const sizes = [
+        ['Small phone', 360, 740],
+        ['Phone', 390, 844],
+        ['Large phone', 412, 915],
+        ['Phone on its side', 844, 390],
+        ['Tablet', 768, 1024],
+        ['Tablet on its side', 1024, 768],
+      ];
+      const only = new URLSearchParams(location.search).get('only');
+      const main = document.getElementById('frames');
+      for (const [name, w, h] of sizes) {
+        if (only && !name.toLowerCase().includes(only.toLowerCase())) continue;
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<figcaption>${name}: ${w} × ${h}</figcaption><iframe src="./" width="${w}" height="${h}" title="${name}"></iframe>`;
+        main.append(fig);
+      }
+    </script>
+  </body>
+</html>

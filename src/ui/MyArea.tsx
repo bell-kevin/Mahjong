@@ -23,6 +23,7 @@ interface Props {
   rng: Rng;
   callout: Callout | null;
   narrow: boolean;
+  twoRows: boolean;
 }
 
 function claimLabel(o: ClaimOption): string {
@@ -38,7 +39,7 @@ function claimLabel(o: ClaimOption): string {
   }
 }
 
-export function MyArea({ match, settings, selected, setSelected, act, respond, tileW, meldW, rng, callout, narrow }: Props) {
+export function MyArea({ match, settings, selected, setSelected, act, respond, tileW, meldW, rng, callout, narrow, twoRows }: Props) {
   const hand = match.hand;
   const me = hand.players[HUMAN];
   const myTurn = hand.phase === 'turn' && hand.turn === HUMAN;
@@ -183,7 +184,7 @@ export function MyArea({ match, settings, selected, setSelected, act, respond, t
         </div>
       )}
 
-      <div className="my-hand" role="listbox" aria-label="Your tiles" aria-activedescendant={selected !== null ? `t${selected}` : undefined}>
+      <div className={`my-hand ${twoRows ? 'is-two-rows' : ''}`} role="listbox" aria-label="Your tiles" aria-activedescendant={selected !== null ? `t${selected}` : undefined}>
         {mainTiles.map((t) => (
           <button
             key={t.id}
