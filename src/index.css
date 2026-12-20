@@ -69,10 +69,17 @@ button {
   background:
     radial-gradient(ellipse at 50% 45%, var(--felt-light) 0%, var(--felt) 45%, var(--felt-dark) 100%),
     var(--felt);
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Only an installed home-screen app draws under the status bar; in a browser
+   tab the inset padding just left an empty band above the header. */
+@media (display-mode: standalone) {
+  .app {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
 }
 
 /* ---------- top bar ---------- */
@@ -799,6 +806,8 @@ button {
 /* ---------- dialogs ---------- */
 
 .modal {
+  /* Tailwind's reset removes the browser's centring of dialogs. */
+  margin: auto;
   border: 0;
   padding: 0;
   background: transparent;
