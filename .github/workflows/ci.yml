@@ -1,4 +1,4 @@
-# Checks every pull request: lint, type check and the rules tests.
+# Checks every pull request: lint, type check, rules tests and a production build.
 name: CI
 
 on:
@@ -28,3 +28,4 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
