@@ -29,7 +29,7 @@ function useLayout() {
   const portrait = w < h * 0.95 && w < 820;
   const short = !portrait && h < 520;
   if (portrait) {
-    const tileW = clamp(Math.min((w - 14) / 14.7, h * 0.062), 22, 54);
+    const tileW = clamp(Math.min((w - 30) / 15, h * 0.062), 20, 54);
     return {
       portrait,
       short,

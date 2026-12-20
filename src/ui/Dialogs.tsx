@@ -285,7 +285,13 @@ export function SettingsDialog({
       wide
       footer={
         <>
-          <button className="btn btn-ghost" onClick={() => setRules(DEFAULT_RULES)}>
+          <button
+            className="btn btn-ghost"
+            onClick={() => {
+              setRules(DEFAULT_RULES);
+              onChange({ ...settings, rules: DEFAULT_RULES });
+            }}
+          >
             Default rules
           </button>
           <button

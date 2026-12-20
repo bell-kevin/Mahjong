@@ -283,7 +283,7 @@ button {
 }
 
 .is-portrait .opp-hand:not(.is-revealed) .tile + .tile {
-  margin-left: calc(var(--opp-w) * -0.45);
+  margin-left: calc(var(--opp-w) * -0.3);
 }
 
 .opp-hand.is-revealed {
