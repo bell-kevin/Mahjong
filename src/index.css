@@ -306,18 +306,18 @@ button {
   font-family: 'Mahjong Serif', 'Noto Serif TC', serif;
   font-weight: 700;
   flex: none;
+  /* Sized from the glyph, so enlarged phone text grows the badge too. */
+  width: 1.6em;
+  height: 1.6em;
+  line-height: 1;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }
 
 .wind-md {
-  width: 30px;
-  height: 30px;
   font-size: 1.15rem;
 }
 
 .wind-sm {
-  width: 24px;
-  height: 24px;
   font-size: 0.95rem;
   border-radius: 6px;
 }
