@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { turnOptions } from './engine/game.ts';
 import { HandResultDialog, MatchOverDialog, RulesDialog, SettingsDialog } from './ui/Dialogs.tsx';
 import { MyArea } from './ui/MyArea.tsx';
@@ -67,6 +67,7 @@ function useLayout() {
 export default function App() {
   const { match, settings, setSettings, act, respond, nextHand, newGame, callout, rng } = useGame();
   const layout = useLayout();
+  const tilesRef = useRef<HTMLDivElement>(null);
   const [picked, setSelected] = useState<number | null>(null);
   const [dialog, setDialog] = useState<'rules' | 'settings' | null>(null);
   // The hand number whose results are hidden so you can look at the table.
@@ -82,7 +83,7 @@ export default function App() {
 
   const onKey = useCallback(
     (e: KeyboardEvent) => {
-      if (dialog || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+      if (dialog || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
       if (document.querySelector('dialog[open]')) return;
       const myTurn = hand.phase === 'turn' && hand.turn === HUMAN;
       const p = hand.players[HUMAN];
@@ -94,6 +95,7 @@ export default function App() {
       }
       if (myTurn && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         e.preventDefault();
+        tilesRef.current?.focus();
         const i = selected === null ? (e.key === 'ArrowRight' ? -1 : order.length) : order.indexOf(selected);
         const next = Math.max(0, Math.min(order.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
         setSelected(order[next]);
@@ -177,6 +179,7 @@ export default function App() {
         <Opponents match={match} tileW={layout.oppW} showIndex={settings.indices} callout={callout} backW={layout.backW} />
         <TableCenter match={match} pondW={layout.pondW} showIndex={settings.indices} narrow={layout.portrait} />
         <MyArea
+          tilesRef={tilesRef}
           match={match}
           settings={settings}
           selected={selected}

@@ -1,6 +1,6 @@
 // Your side of the table: your melds and flowers, the action bar and your hand.
 
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, type Ref, useMemo } from 'react';
 import { type ClaimOption, type Response, type TurnAction, seatWind, turnOptions } from '../engine/game.ts';
 import { type MatchState } from '../engine/match.ts';
 import { type Rng, tileName } from '../engine/tiles.ts';
@@ -12,6 +12,7 @@ import { Tile } from './Tile.tsx';
 import { type Callout, type Settings, HUMAN } from './useGame.ts';
 
 interface Props {
+  tilesRef: Ref<HTMLDivElement>;
   match: MatchState;
   settings: Settings;
   selected: number | null;
@@ -39,7 +40,7 @@ function claimLabel(o: ClaimOption): string {
   }
 }
 
-export function MyArea({ match, settings, selected, setSelected, act, respond, tileW, meldW, rng, callout, narrow, twoRows }: Props) {
+export function MyArea({ tilesRef, match, settings, selected, setSelected, act, respond, tileW, meldW, rng, callout, narrow, twoRows }: Props) {
   const hand = match.hand;
   const me = hand.players[HUMAN];
   const myTurn = hand.phase === 'turn' && hand.turn === HUMAN;
@@ -184,7 +185,7 @@ export function MyArea({ match, settings, selected, setSelected, act, respond, t
         </div>
       )}
 
-      <div className={`my-hand ${twoRows ? 'is-two-rows' : ''}`} role="listbox" aria-label="Your tiles" aria-activedescendant={selected !== null ? `t${selected}` : undefined}>
+      <div ref={tilesRef} tabIndex={myTurn ? 0 : -1} className={`my-hand ${twoRows ? 'is-two-rows' : ''}`} role="listbox" aria-label="Your tiles" aria-activedescendant={selected !== null ? `t${selected}` : undefined}>
         {mainTiles.map((t) => (
           <button
             key={t.id}
