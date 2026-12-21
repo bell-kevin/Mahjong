@@ -32,7 +32,9 @@ function useLayout() {
     // On a narrow phone one row of 14 tiles is too small to tap, so the hand
     // goes on two rows of seven with tiles twice the size.
     const oneRow = (w - 30) / 15;
-    const twoRows = oneRow < 36 && h > 600;
+    // Keep the larger tiles on short portrait phones too, while
+    // leaving cramped viewports enough height for the table and actions.
+    const twoRows = oneRow < 36 && h >= 520;
     const tileW = twoRows ? clamp(Math.min((w - 30) / 7.8, h * 0.07), 28, 56) : clamp(Math.min(oneRow, h * 0.062), 20, 54);
     return {
       portrait,
