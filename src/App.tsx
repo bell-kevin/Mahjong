@@ -82,7 +82,7 @@ export default function App() {
 
   const onKey = useCallback(
     (e: KeyboardEvent) => {
-      if (dialog || e.target instanceof HTMLInputElement) return;
+      if (dialog || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
       if (document.querySelector('dialog[open]')) return;
       const myTurn = hand.phase === 'turn' && hand.turn === HUMAN;
       const p = hand.players[HUMAN];
@@ -98,6 +98,8 @@ export default function App() {
         const next = Math.max(0, Math.min(order.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
         setSelected(order[next]);
       } else if (myTurn && (e.key === 'Enter' || e.key === ' ') && selected !== null) {
+        // Let Enter and Space activate a focused menu or action button.
+        if (e.target instanceof HTMLButtonElement && !e.target.classList.contains('hand-tile')) return;
         e.preventDefault();
         act({ type: 'discard', tileId: selected });
         setSelected(null);
@@ -127,6 +129,16 @@ export default function App() {
     return () => clearTimeout(t);
   }, [ended, match.handNumber]);
   const resultsReady = ended && resultsFor === match.handNumber;
+  const startGame = (rules: typeof match.rules) => {
+    // History is empty throughout the first hand, even after dozens of turns.
+    const played = match.history.length > 0 || hand.discardCount > 0 || !hand.noCallsYet || ended;
+    if (!match.over && played && !confirm('Start a new game? This one will be lost.')) return false;
+    setSelected(null);
+    setViewTableFor(null);
+    setResultsFor(null);
+    newGame(rules);
+    return true;
+  };
   const style = {
     '--hand-w': `${layout.tileW}px`,
     '--pond-w': `${layout.pondW}px`,
@@ -152,9 +164,7 @@ export default function App() {
           </button>
           <button
             className="icon-btn"
-            onClick={() => {
-              if (match.over || match.history.length === 0 || confirm('Start a new game? This one will be lost.')) newGame(settings.rules);
-            }}
+            onClick={() => startGame(settings.rules)}
             aria-label="New game"
             title="New game"
           >
@@ -190,14 +200,14 @@ export default function App() {
       {resultsReady && !match.over && !viewTable && !dialog && (
         <HandResultDialog match={match} onNext={nextHand} onView={() => setViewTableFor(match.handNumber)} showIndex={settings.indices} />
       )}
-      {match.over && !dialog && <MatchOverDialog match={match} onNewGame={() => newGame(settings.rules)} />}
+      {match.over && !dialog && <MatchOverDialog match={match} onNewGame={() => startGame(settings.rules)} />}
       {dialog === 'rules' && <RulesDialog rules={match.rules} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && (
         <SettingsDialog
           settings={settings}
           current={match.rules}
           onChange={setSettings}
-          onNewGame={newGame}
+          onNewGame={startGame}
           onClose={() => setDialog(null)}
         />
       )}

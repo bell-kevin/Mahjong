@@ -279,7 +279,7 @@ export function SettingsDialog({
   settings: Settings;
   current: Rules;
   onChange: (s: Settings) => void;
-  onNewGame: (rules: Rules) => void;
+  onNewGame: (rules: Rules) => boolean;
   onClose: () => void;
 }) {
   const [rules, setRules] = useState<Rules>(settings.rules);
@@ -309,9 +309,7 @@ export function SettingsDialog({
           <button
             className="btn btn-primary"
             onClick={() => {
-              onChange({ ...settings, rules });
-              onNewGame(rules);
-              onClose();
+              if (onNewGame(rules)) onClose();
             }}
           >
             New game{changed ? ' with these rules' : ''}
