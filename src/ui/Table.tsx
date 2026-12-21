@@ -120,7 +120,7 @@ function Pond({ state, seat, width, showIndex }: { state: HandState; seat: numbe
   const lastDiscard = lastDiscardId(state);
   const tiles = p.discards.filter((d) => !d.claimed);
   return (
-    <div className={`pond pond-${POSITIONS[seat]}`} aria-label={`${NAMES[seat]}'s discards`}>
+    <div className={`pond pond-${POSITIONS[seat]}`} role="group" aria-label={`${NAMES[seat]}'s discards`}>
       {tiles.map((d) => (
         <Tile
           key={d.tile.id}

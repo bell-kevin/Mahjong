@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useRef, useState } from 'react';
 import { turnOptions } from './engine/game.ts';
 import { HandResultDialog, MatchOverDialog, RulesDialog, SettingsDialog } from './ui/Dialogs.tsx';
 import { MyArea } from './ui/MyArea.tsx';
@@ -67,6 +67,7 @@ function useLayout() {
 export default function App() {
   const { match, settings, setSettings, act, respond, nextHand, newGame, callout, rng } = useGame();
   const layout = useLayout();
+  const tilesRef = useRef<HTMLDivElement>(null);
   const [picked, setSelected] = useState<number | null>(null);
   const [dialog, setDialog] = useState<'rules' | 'settings' | null>(null);
   // The hand number whose results are hidden so you can look at the table.
@@ -82,7 +83,7 @@ export default function App() {
 
   const onKey = useCallback(
     (e: KeyboardEvent) => {
-      if (dialog || e.target instanceof HTMLInputElement) return;
+      if (dialog || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
       if (document.querySelector('dialog[open]')) return;
       const myTurn = hand.phase === 'turn' && hand.turn === HUMAN;
       const p = hand.players[HUMAN];
@@ -94,10 +95,13 @@ export default function App() {
       }
       if (myTurn && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
         e.preventDefault();
+        tilesRef.current?.focus();
         const i = selected === null ? (e.key === 'ArrowRight' ? -1 : order.length) : order.indexOf(selected);
         const next = Math.max(0, Math.min(order.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)));
         setSelected(order[next]);
       } else if (myTurn && (e.key === 'Enter' || e.key === ' ') && selected !== null) {
+        // Let Enter and Space activate a focused menu or action button.
+        if (e.target instanceof HTMLButtonElement && !e.target.classList.contains('hand-tile')) return;
         e.preventDefault();
         act({ type: 'discard', tileId: selected });
         setSelected(null);
@@ -127,6 +131,16 @@ export default function App() {
     return () => clearTimeout(t);
   }, [ended, match.handNumber]);
   const resultsReady = ended && resultsFor === match.handNumber;
+  const startGame = (rules: typeof match.rules) => {
+    // History is empty throughout the first hand, even after dozens of turns.
+    const played = match.history.length > 0 || hand.discardCount > 0 || !hand.noCallsYet || ended;
+    if (!match.over && played && !confirm('Start a new game? This one will be lost.')) return false;
+    setSelected(null);
+    setViewTableFor(null);
+    setResultsFor(null);
+    newGame(rules);
+    return true;
+  };
   const style = {
     '--hand-w': `${layout.tileW}px`,
     '--pond-w': `${layout.pondW}px`,
@@ -152,9 +166,7 @@ export default function App() {
           </button>
           <button
             className="icon-btn"
-            onClick={() => {
-              if (match.over || match.history.length === 0 || confirm('Start a new game? This one will be lost.')) newGame(settings.rules);
-            }}
+            onClick={() => startGame(settings.rules)}
             aria-label="New game"
             title="New game"
           >
@@ -167,6 +179,7 @@ export default function App() {
         <Opponents match={match} tileW={layout.oppW} showIndex={settings.indices} callout={callout} backW={layout.backW} />
         <TableCenter match={match} pondW={layout.pondW} showIndex={settings.indices} narrow={layout.portrait} />
         <MyArea
+          tilesRef={tilesRef}
           match={match}
           settings={settings}
           selected={selected}
@@ -190,14 +203,14 @@ export default function App() {
       {resultsReady && !match.over && !viewTable && !dialog && (
         <HandResultDialog match={match} onNext={nextHand} onView={() => setViewTableFor(match.handNumber)} showIndex={settings.indices} />
       )}
-      {match.over && !dialog && <MatchOverDialog match={match} onNewGame={() => newGame(settings.rules)} />}
+      {match.over && !dialog && <MatchOverDialog match={match} onNewGame={() => startGame(settings.rules)} />}
       {dialog === 'rules' && <RulesDialog rules={match.rules} onClose={() => setDialog(null)} />}
       {dialog === 'settings' && (
         <SettingsDialog
           settings={settings}
           current={match.rules}
           onChange={setSettings}
-          onNewGame={newGame}
+          onNewGame={startGame}
           onClose={() => setDialog(null)}
         />
       )}

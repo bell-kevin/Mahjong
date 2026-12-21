@@ -9,7 +9,7 @@ import {
   turnOptions,
 } from '../src/engine/game.ts';
 import { advanceMatch, newMatch } from '../src/engine/match.ts';
-import { isBonus } from '../src/engine/tiles.ts';
+import { fullSet, isBonus, makeRng, shuffle } from '../src/engine/tiles.ts';
 import { handWith, kindOf, rules } from './helpers.ts';
 
 const discardKind = (state: ReturnType<typeof handWith>, name: string) => {
@@ -27,6 +27,18 @@ test('a new hand deals 13 tiles each and 14 to the dealer, with bonus tiles repl
     const total = h.wall.length + h.players.reduce((a, p) => a + p.hand.length + p.flowers.length, 0);
     assert.equal(total, 144);
     assert.equal(h.turn, 2);
+  }
+});
+
+test('the opening draw is the dealer’s extra tile or its replacement, regardless of sort order', () => {
+  // Seed 2 deals a regular extra tile, seed 16 a flower with one replacement.
+  for (const seed of [2, 16]) {
+    const wall = shuffle(fullSet(), makeRng(seed));
+    const extra = wall[4 * 13];
+    const expected = isBonus(extra.kind) ? wall[wall.length - 1] : extra;
+    const hand = newHand(rules(), 2, 0, seed);
+    assert.deepEqual(hand.justDrawn, expected);
+    assert.ok(hand.players[2].hand.some((tile) => tile.id === expected.id));
   }
 });
 

@@ -141,7 +141,9 @@ export function newHand(rules: Rules, dealer: number, roundWind: number, seed: n
     }
   }
   for (let i = 0; i < 4; i++) players[(dealer + i) % 4].hand.push(wall.shift()!);
-  players[dealer].hand.push(wall.shift()!);
+  // Track the dealer's extra tile before sorting the hand for display.
+  const extra = wall.shift()!;
+  players[dealer].hand.push(extra);
 
   const state: HandState = {
     rules,
@@ -151,7 +153,7 @@ export function newHand(rules: Rules, dealer: number, roundWind: number, seed: n
     roundWind,
     turn: dealer,
     phase: 'turn',
-    justDrawn: null,
+    justDrawn: extra,
     replacement: 0,
     kongChain: 0,
     pending: null,
@@ -175,13 +177,12 @@ export function newHand(rules: Rules, dealer: number, roundWind: number, seed: n
         state.events.push({ type: 'flower', seat, tile: t });
         const r = wall.pop()!;
         p.hand.push(r);
+        if (t.id === state.justDrawn?.id) state.justDrawn = r;
         changed = true;
       }
     }
   }
   for (const p of players) p.hand = sortTiles(p.hand);
-  // The dealer's 14th tile counts as their draw for display.
-  state.justDrawn = players[dealer].hand[players[dealer].hand.length - 1];
   return state;
 }
 
