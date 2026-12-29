@@ -1,0 +1,59 @@
+# Temporary: tries waiting dependency updates together before they are merged.
+name: Try updates together
+on:
+  push:
+    branches: [try-updates]
+permissions:
+  contents: read
+jobs:
+  try:
+    name: ${{ matrix.repo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - { repo: Mahjong, prs: '10 11 9', node: 22 }
+          - { repo: aboutMeWebAppFun, prs: '228 229', node: 24 }
+          - { repo: authenticationApp, prs: '698 699 703', node: 22 }
+          - { repo: backgammon, prs: '10 7 8 9', node: 22 }
+          - { repo: bellwarden, prs: '13 14', node: 22 }
+          - { repo: clepsydra, prs: '59 60', node: 24 }
+          - { repo: convivium, prs: '59 60', node: 24 }
+          - { repo: emberfold, prs: '12 13 14 15', node: 22 }
+          - { repo: expenseTrackerApp, prs: '851 852 853 854', node: 22 }
+          - { repo: fakeStoreEnhancedWithDeleteButton, prs: '203', node: 24 }
+          - { repo: favoritePlacesWithDeletion, prs: '890 892 893', node: 22 }
+          - { repo: goalSetting, prs: '418 419', node: 22 }
+          - { repo: guessMyNumberGameApp, prs: '518 521 522', node: 22 }
+          - { repo: haruspex, prs: '51 52', node: 24 }
+          - { repo: hypocaust, prs: '47 48', node: 24 }
+          - { repo: kairos, prs: '46 47', node: 24 }
+          - { repo: ludo, prs: '16 17 18', node: 22 }
+          - { repo: othello, prs: '16 17', node: 22 }
+          - { repo: perish, prs: '64 65', node: 24 }
+          - { repo: reactFakeStoreAPI, prs: '198', node: 24 }
+          - { repo: reckoner, prs: '50 51', node: 24 }
+          - { repo: registrationDatabase, prs: '605 609 610', node: 22 }
+          - { repo: searchBarReactJS, prs: '209', node: 24 }
+          - { repo: solitaire, prs: '15 16 17 19', node: 22 }
+          - { repo: ten-thousand, prs: '24 25 27 28', node: 22 }
+          - { repo: triclinium, prs: '50 51', node: 24 }
+          - { repo: useContextHookReactNativePractice, prs: '413 414', node: 22 }
+          - { repo: useContextRegistration, prs: '583 585 586', node: 22 }
+          - { repo: zeitgeber, prs: '54 55', node: 24 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: bell-kevin/${{ matrix.repo }}
+          path: app
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - run: bash "$GITHUB_WORKSPACE/tools/check.sh" "${{ matrix.prs }}"
+        working-directory: app
