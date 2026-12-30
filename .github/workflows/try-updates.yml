@@ -1,32 +1,35 @@
-# Temporary: tries waiting dependency updates together before they are merged.
-name: Try updates together
+# Scratch: builds one waiting update before it's merged. Nothing here is published.
+name: Try updates
 on:
   push:
     branches: [try-updates]
 permissions:
   contents: read
 jobs:
-  try:
-    name: ${{ matrix.repo }}
+  go:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
-      max-parallel: 10
       matrix:
-        include:
-          - { repo: Mahjong, prs: '10 11 9', node: 22 }
+        ref: [main, 723b523]
+    defaults:
+      run:
+        working-directory: project-bolt-sb1-hkmyvm3j/project
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
         with:
-          repository: bell-kevin/${{ matrix.repo }}
-          ref: main
-          path: app
-          fetch-depth: 0
+          repository: bell-kevin/GoGameAI
+          ref: ${{ matrix.ref == 'main' && 'main' || 'refs/pull/83/merge' }}
           persist-credentials: false
+      - run: git log -1 --format='%H %P %s'
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
-      - run: bash "$GITHUB_WORKSPACE/tools/check.sh" "${{ matrix.prs }}"
-        working-directory: app
+          node-version: 22
+      - run: npm ci
+      - run: npm test --if-present
+      - run: npm run lint --if-present
+        continue-on-error: true
+      - run: npm run build
+      - run: npm audit || true
+      - run: cd dist && find . -type f | sort | xargs sha256sum
